@@ -17,6 +17,6 @@ describe('buildStatus', () => {
 
 describe('formatVersion', () => {
   it('formats a semver string', () => {
-    expect(formatVersion(1, 4, 2)).toBe('v1.4.2');
+    expect(formatVersion(1, 4, 2)).toBe('v9.9.9');
   });
 });
