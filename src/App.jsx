@@ -8,7 +8,7 @@ export default function App() {
   return (
     <main style={{ fontFamily: 'system-ui, sans-serif', maxWidth: '36rem', margin: '4rem auto', padding: '0 1rem', lineHeight: 1.6 }}>
       <h1>DevOps WebApp {formatVersion(1, 1, 0)}</h1>
-      <p>End-to-end CI/CD · ChatOps · Static Deployment</p>
+      <p>End-to-end CI/CD (preview build) · ChatOps · Static Deployment</p>
       <p><strong>Pipeline status:</strong> {buildStatus(4, 4)}</p>
       <button onClick={() => setCount(count + 1)}>Clicked {count} times</button>
       <p style={{ marginTop: '2rem', fontSize: '0.85rem', color: '#666' }}>
