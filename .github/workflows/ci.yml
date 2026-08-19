@@ -10,6 +10,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      SLACK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
@@ -34,13 +37,43 @@ jobs:
           echo "=================================="
           echo " BUILD REPORT"
           echo "=================================="
-          echo "Repository : ${{ github.repository }}"
-          echo "Branch     : ${{ github.ref_name }}"
-          echo "Commit     : ${{ github.sha }}"
-          echo "Author     : ${{ github.actor }}"
+          echo "Repository : $GITHUB_REPOSITORY"
+          echo "Branch     : $GITHUB_REF_NAME"
+          echo "Commit     : $GITHUB_SHA"
+          echo "Author     : $GITHUB_ACTOR"
           echo "Timestamp  : $(date -u) UTC"
           echo "----------------------------------"
           echo "Build artifacts:"
           ls -lh dist
           echo "Total size: $(du -sh dist | cut -f1)"
           echo "=================================="
+
+      - name: Notify Slack - Build Success
+        if: success()
+        run: |
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          URL="$URL/actions/runs/$GITHUB_RUN_ID"
+          MSG=":white_check_mark: *BUILD SUCCESS*"
+          MSG="$MSG | repo: $GITHUB_REPOSITORY"
+          MSG="$MSG | branch: $GITHUB_REF_NAME"
+          MSG="$MSG | by: $GITHUB_ACTOR"
+          MSG="$MSG | logs: $URL"
+          curl -X POST \
+            -H 'Content-type: application/json' \
+            --data "{\"text\":\"$MSG\"}" \
+            "$SLACK_URL"
+
+      - name: Notify Slack - Build Failure
+        if: failure()
+        run: |
+          URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          URL="$URL/actions/runs/$GITHUB_RUN_ID"
+          MSG=":x: *BUILD FAILED*"
+          MSG="$MSG | repo: $GITHUB_REPOSITORY"
+          MSG="$MSG | branch: $GITHUB_REF_NAME"
+          MSG="$MSG | by: $GITHUB_ACTOR"
+          MSG="$MSG | logs: $URL"
+          curl -X POST \
+            -H 'Content-type: application/json' \
+            --data "{\"text\":\"$MSG\"}" \
+            "$SLACK_URL"
